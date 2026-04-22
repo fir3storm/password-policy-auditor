@@ -1,0 +1,47 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "password-policy-auditor"
+version = "0.1.0"
+description = "Audit password files against a JSON-defined password policy without printing plaintext secrets."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "Apache-2.0" }
+authors = [{ name = "fir3storm" }]
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "ruff>=0.5"]
+
+[project.scripts]
+password-policy-auditor = "password_policy_auditor.cli:main"
+
+[tool.setuptools]
+package-dir = { "" = "src" }
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-p no:cacheprovider"
+
+[tool.ruff]
+line-length = 100
+extend-exclude = [
+    ".pip-cache",
+    ".pytest-basetemp",
+    ".test-work",
+    ".tmp",
+    ".uv-cache",
+    ".uv-python",
+    ".venv",
+    "ppa-*",
+    "pytest-cache-files-*",
+]
+force-exclude = true
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B", "SIM"]
