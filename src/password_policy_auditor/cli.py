@@ -33,7 +33,11 @@ def build_parser() -> argparse.ArgumentParser:
         help="download a rockyou archive or wordlist and verify it with --sha256",
     )
     parser.add_argument("--sha256", help="expected SHA-256 digest for --download-rockyou")
-    parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
+    parser.add_argument(
+        "--version",
+        action="version",
+        version=f"%(prog)s {__version__} — powered by Abhirup Guha",
+    )
     return parser
 
 

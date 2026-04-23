@@ -114,3 +114,7 @@ yourself before passing the plaintext wordlist to `--wordlist`.
 ## License
 
 Apache-2.0. See [LICENSE](LICENSE).
+
+---
+
+Powered by **Abhirup Guha**.
