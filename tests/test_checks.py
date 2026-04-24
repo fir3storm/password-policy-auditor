@@ -79,12 +79,29 @@ def test_no_denied_substring_pass_and_fail_cases():
     assert no_denied_substring("1etme1n!7", policy) == ["no_denied_substring"]
 
 
+def test_no_denied_substring_avoids_expanding_all_leetspeak_variants():
+    policy = Policy(
+        deny_common_substrings=("password",),
+        leetspeak_normalize=True,
+    )
+
+    assert no_denied_substring("1" * 80, policy) == []
+
+
 def test_not_in_wordlist_pass_and_fail_cases():
     policy = Policy(wordlist_check=True).with_wordlist(WordlistSet(["hello", "welcome123"]))
 
     assert not_in_wordlist("UniqueSecret!9", policy) == []
     assert not_in_wordlist("hello", policy) == ["not_in_wordlist"]
     assert not_in_wordlist("we1come123", policy) == ["not_in_wordlist"]
+
+
+def test_not_in_wordlist_avoids_expanding_all_leetspeak_variants():
+    policy = Policy(wordlist_check=True, leetspeak_normalize=True).with_wordlist(
+        WordlistSet(["password"])
+    )
+
+    assert not_in_wordlist("1" * 80, policy) == []
 
 
 def test_username_not_substring_pass_and_fail_cases():

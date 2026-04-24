@@ -13,13 +13,20 @@ DEFAULT_ROCKYOU_URL = (
 )
 DEFAULT_ROCKYOU_SHA256 = "4d8f5b5d7c1d0cbb4a4f6db5ea0afba8f86dfe1932a78178b810e16a3a836b6b"
 _CHUNK_SIZE = 1024 * 1024
+_DOWNLOAD_TIMEOUT_SECONDS = 30
 
 
 class DownloadError(ValueError):
     """Raised when a download cannot be verified."""
 
 
-def download_with_sha256(url: str, destination: str | Path, expected_sha256: str) -> Path:
+def download_with_sha256(
+    url: str,
+    destination: str | Path,
+    expected_sha256: str,
+    *,
+    timeout: float = _DOWNLOAD_TIMEOUT_SECONDS,
+) -> Path:
     """Download a file, verify its SHA-256 digest, and atomically place it at the destination."""
 
     _validate_sha256(expected_sha256)
@@ -30,7 +37,7 @@ def download_with_sha256(url: str, destination: str | Path, expected_sha256: str
 
     digest = hashlib.sha256()
     try:
-        with urlopen(url) as response, temporary_path.open("wb") as handle:  # noqa: S310
+        with urlopen(url, timeout=timeout) as response, temporary_path.open("wb") as handle:  # noqa: S310
             while chunk := response.read(_CHUNK_SIZE):
                 handle.write(chunk)
                 digest.update(chunk)

@@ -90,3 +90,13 @@ def test_cli_json_mode_hides_plaintext_passwords(local_tmp_path, capsys):
     assert exit_code == 1
     assert payload["results"][0]["status"] == "FAIL"
     assert "Xbob!2345" not in captured.out + captured.err
+
+
+def test_cli_version_banner_is_readable_ascii(capsys):
+    exit_code = main(["--version"])
+    captured = capsys.readouterr()
+
+    assert exit_code == 0
+    assert "password-policy-auditor" in captured.out
+    assert " - powered by Abhirup Guha" in captured.out
+    assert "\u2014" not in captured.out
