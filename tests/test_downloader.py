@@ -28,7 +28,7 @@ def test_download_with_sha256_writes_verified_file(local_tmp_path, monkeypatch):
     destination = local_tmp_path / "wordlist.txt"
     monkeypatch.setattr(
         "password_policy_auditor.downloader.urlopen",
-        lambda url: FakeResponse(payload),
+        lambda url, timeout: FakeResponse(payload),
     )
 
     result = download_with_sha256(
@@ -46,7 +46,7 @@ def test_cli_download_hash_mismatch_returns_exit_2(local_tmp_path, monkeypatch, 
     destination = local_tmp_path / "rockyou.txt"
     monkeypatch.setattr(
         "password_policy_auditor.downloader.urlopen",
-        lambda url: FakeResponse(payload),
+        lambda url, timeout: FakeResponse(payload),
     )
 
     exit_code = main(
@@ -77,3 +77,24 @@ def test_cli_download_requires_sha256_and_prints_documented_default(capsys):
 
     assert exit_code == 2
     assert DEFAULT_ROCKYOU_SHA256 in captured.err
+
+
+def test_download_with_sha256_passes_timeout_to_urlopen(local_tmp_path, monkeypatch):
+    payload = b"verified download bytes"
+    destination = local_tmp_path / "wordlist.txt"
+    observed: dict[str, float] = {}
+
+    def fake_urlopen(url, timeout):
+        observed["timeout"] = timeout
+        return FakeResponse(payload)
+
+    monkeypatch.setattr("password_policy_auditor.downloader.urlopen", fake_urlopen)
+
+    download_with_sha256(
+        "https://example.invalid/wordlist.txt",
+        destination,
+        hashlib.sha256(payload).hexdigest(),
+        timeout=7.5,
+    )
+
+    assert observed["timeout"] == 7.5

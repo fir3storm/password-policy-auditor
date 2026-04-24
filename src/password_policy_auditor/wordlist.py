@@ -6,12 +6,20 @@ from __future__ import annotations
 from collections.abc import Iterable, Iterator
 from pathlib import Path
 
+from .leetspeak import leetspeak_normalizes_to
+
 
 class WordlistSet:
     """Case-insensitive in-memory set loaded from a plaintext wordlist."""
 
     def __init__(self, entries: Iterable[str]):
         self._entries = {normalized for entry in entries if (normalized := _normalize(entry))}
+        entries_by_length: dict[int, list[str]] = {}
+        for entry in self._entries:
+            entries_by_length.setdefault(len(entry), []).append(entry)
+        self._entries_by_length = {
+            length: tuple(values) for length, values in entries_by_length.items()
+        }
 
     @classmethod
     def from_path(cls, path: str | Path) -> WordlistSet:
@@ -25,6 +33,15 @@ class WordlistSet:
 
     def __iter__(self) -> Iterator[str]:
         return iter(self._entries)
+
+    def contains_leetspeak_variant(self, value: str) -> bool:
+        """Return whether any stored entry can be produced by normalizing value."""
+
+        folded = value.casefold()
+        return any(
+            leetspeak_normalizes_to(folded, entry)
+            for entry in self._entries_by_length.get(len(folded), ())
+        )
 
 
 def iter_wordlist_entries(path: str | Path) -> Iterator[str]:

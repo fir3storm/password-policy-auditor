@@ -45,3 +45,8 @@ def test_policy_rejects_invalid_ranges_and_classes():
 
     with pytest.raises(PolicyError, match="invalid require_classes"):
         policy_from_dict({"require_classes": ["emoji"], "deny_common_substrings": []})
+
+
+def test_policy_rejects_non_string_required_classes():
+    with pytest.raises(PolicyError, match="require_classes must contain strings"):
+        policy_from_dict({"require_classes": [1], "deny_common_substrings": []})

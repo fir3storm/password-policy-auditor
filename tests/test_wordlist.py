@@ -26,3 +26,10 @@ def test_wordlistset_accepts_inline_iterables():
     assert len(wordlist) == 2
     assert "one" in wordlist
     assert "THREE" not in wordlist
+
+
+def test_wordlistset_checks_leetspeak_variants_by_length():
+    wordlist = WordlistSet(["password"])
+
+    assert wordlist.contains_leetspeak_variant("P@55w0rd")
+    assert not wordlist.contains_leetspeak_variant("1" * 80)

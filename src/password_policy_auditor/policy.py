@@ -59,6 +59,8 @@ class Policy:
         if not isinstance(self.leetspeak_normalize, bool):
             raise PolicyError("leetspeak_normalize must be a boolean")
 
+        if any(not isinstance(value, str) for value in self.require_classes):
+            raise PolicyError("require_classes must contain strings")
         if len(set(self.require_classes)) != len(self.require_classes):
             raise PolicyError("require_classes must not contain duplicates")
         invalid_classes = [value for value in self.require_classes if value not in ALLOWED_CLASSES]

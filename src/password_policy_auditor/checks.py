@@ -6,7 +6,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from string import ascii_lowercase, digits
 
-from .leetspeak import normalize_leetspeak
+from .leetspeak import contains_leetspeak_normalized_substring, normalize_leetspeak
 from .policy import Policy
 
 _SEQUENCES = (
@@ -81,12 +81,14 @@ def no_sequential_run(password: str | PasswordSubject, policy: Policy) -> list[s
 
 def no_denied_substring(password: str | PasswordSubject, policy: Policy) -> list[str]:
     secret = _secret(password)
-    haystacks = {secret.casefold()}
-    if policy.leetspeak_normalize:
-        haystacks.update(normalize_leetspeak(secret))
-
     needles = [value.casefold() for value in policy.deny_common_substrings]
-    if any(needle in haystack for haystack in haystacks for needle in needles):
+    if policy.leetspeak_normalize:
+        found = any(contains_leetspeak_normalized_substring(secret, needle) for needle in needles)
+    else:
+        folded_secret = secret.casefold()
+        found = any(needle in folded_secret for needle in needles)
+
+    if found:
         return ["no_denied_substring"]
     return []
 
@@ -98,12 +100,19 @@ def not_in_wordlist(password: str | PasswordSubject, policy: Policy) -> list[str
         raise ValueError("wordlist_check is enabled but no wordlist is attached to the policy")
 
     secret = _secret(password)
-    candidates = {secret.casefold()}
-    if policy.leetspeak_normalize:
-        candidates.update(normalize_leetspeak(secret))
+    if secret.casefold() in policy.wordlist:
+        return ["not_in_wordlist"]
 
-    in_wordlist = any(candidate in policy.wordlist for candidate in candidates)
-    return ["not_in_wordlist"] if in_wordlist else []
+    if policy.leetspeak_normalize:
+        contains_variant = getattr(policy.wordlist, "contains_leetspeak_variant", None)
+        if callable(contains_variant):
+            return ["not_in_wordlist"] if contains_variant(secret) else []
+
+        candidates = normalize_leetspeak(secret)
+        if any(candidate in policy.wordlist for candidate in candidates):
+            return ["not_in_wordlist"]
+
+    return []
 
 
 def username_not_substring(password: str | PasswordSubject, policy: Policy) -> list[str]:
